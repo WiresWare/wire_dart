@@ -351,6 +351,8 @@ void main() {
 
     const KEY_STRING = 'key';
     const DATA_STRING = 'value';
+    const FIRST_ERROR_MESSAGE = 'first error';
+    const SECOND_ERROR_MESSAGE = 'second error';
 
     setUp(() async {
       print('> ===========================================================================');
@@ -493,8 +495,8 @@ void main() {
 
       final wireData = Wire.data<int>(key);
       var lastListenerCallCount = 0;
-      wireData.subscribe((value) async => throw Exception('first error'));
-      wireData.subscribe((value) async => throw Exception('second error'));
+      wireData.subscribe((value) async => throw Exception(FIRST_ERROR_MESSAGE));
+      wireData.subscribe((value) async => throw Exception(SECOND_ERROR_MESSAGE));
       wireData.subscribe((value) async => lastListenerCallCount++);
 
       await wireData.refresh(1);
@@ -513,8 +515,8 @@ void main() {
       final wireData = Wire.data<int>(key);
       wireData.listenersExecutionMode = WireDataListenersExecutionMode.PARALLEL;
       var lastListenerCallCount = 0;
-      wireData.subscribe((value) async => throw Exception('first error'));
-      wireData.subscribe((value) async => throw Exception('second error'));
+      wireData.subscribe((value) async => throw Exception(FIRST_ERROR_MESSAGE));
+      wireData.subscribe((value) async => throw Exception(SECOND_ERROR_MESSAGE));
       wireData.subscribe((value) async => lastListenerCallCount++);
 
       await wireData.refresh(1);
