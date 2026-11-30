@@ -487,7 +487,12 @@ WireDataListenersExecutionMode get listenersExecutionMode
 ```
 
 `listenersExecutionMode` selects how listeners are notified on a value change:
-`enum WireDataListenersExecutionMode { SEQUENTIAL, PARALLEL }`.
+`enum WireDataListenersExecutionMode { SEQUENTIAL, PARALLEL }`. It defaults to
+`SEQUENTIAL` and can be set per instance with
+`wireData.listenersExecutionMode = WireDataListenersExecutionMode.PARALLEL`.
+In `SEQUENTIAL` mode listeners run one after another; an error is reported to
+`WireMiddleware.onDataError` without stopping the loop. In `PARALLEL` mode all
+listeners run and each error is reported separately.
 
 ### `WireDataListener<T>`
 

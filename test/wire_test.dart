@@ -451,6 +451,77 @@ void main() {
       expect(listener1CallCount, 1, reason: 'Unsubscribed listener should not be called again');
       expect(listener2CallCount, 2, reason: 'Subscribed listener should still be called');
     });
+
+    test('3.6 Listeners receive all intermediate values', () async {
+      const key = 'intermediate_values_key';
+      final wireData = Wire.data(key);
+      final receivedValues = <dynamic>[];
+      wireData.subscribe((value) async => receivedValues.add(value));
+
+      final valuesToSet = [1, {'a': 1}, [2, 3], 5];
+      for (final value in valuesToSet) {
+        Wire.data(key, value: value);
+      }
+      await Future.delayed(Duration.zero);
+
+      expect(receivedValues, valuesToSet);
+    });
+
+    test('3.7 Immediate unsubscribe prevents the pending listener call', () async {
+      const key = 'immediate_unsubscribe_key';
+      final wireData = Wire.data<int>(key);
+      var listenerCallCount = 0;
+
+      Future<void> listener(Object? value) async => listenerCallCount++;
+      wireData.listenersExecutionMode = WireDataListenersExecutionMode.PARALLEL;
+      wireData.subscribe(listener);
+
+      Wire.data<int>(key, value: 1);
+      await wireData.unsubscribe(listener: listener, immediate: true);
+      await Future.delayed(Duration.zero);
+
+      expect(wireData.hasListener(listener), isFalse);
+      expect(listenerCallCount, 0);
+    });
+
+    test('3.8 SEQUENTIAL mode continues after errors and reports each one', () async {
+      const key = 'sequential_error_key';
+      final errors = <dynamic>[];
+      final middleware = TestWireMiddleware({});
+      middleware.onDataErrorCallback = (error, key, value) => errors.add(error);
+      Wire.middleware(middleware);
+
+      final wireData = Wire.data<int>(key);
+      var lastListenerCallCount = 0;
+      wireData.subscribe((value) async => throw Exception('first error'));
+      wireData.subscribe((value) async => throw Exception('second error'));
+      wireData.subscribe((value) async => lastListenerCallCount++);
+
+      await wireData.refresh(1);
+
+      expect(lastListenerCallCount, 1);
+      expect(errors.length, 2);
+    });
+
+    test('3.9 PARALLEL mode reports each rejection while all listeners run', () async {
+      const key = 'parallel_error_key';
+      final errors = <dynamic>[];
+      final middleware = TestWireMiddleware({});
+      middleware.onDataErrorCallback = (error, key, value) => errors.add(error);
+      Wire.middleware(middleware);
+
+      final wireData = Wire.data<int>(key);
+      wireData.listenersExecutionMode = WireDataListenersExecutionMode.PARALLEL;
+      var lastListenerCallCount = 0;
+      wireData.subscribe((value) async => throw Exception('first error'));
+      wireData.subscribe((value) async => throw Exception('second error'));
+      wireData.subscribe((value) async => lastListenerCallCount++);
+
+      await wireData.refresh(1);
+
+      expect(lastListenerCallCount, 1);
+      expect(errors.length, 2);
+    });
   });
 
   group(GROUP_4_TITLE, () {

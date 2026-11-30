@@ -133,9 +133,9 @@ itself still needs a decision.
 | G4 | False-positive remove result | `.length > 0` of bools | `.isNotEmpty` of bools | report success only if a wire was removed | implemented — pending merge | 2 |
 | G5 | Reset notification | `onData(key, prev, undefined)` | dedicated `onReset` | optional `onReset` in TS with `onData` fallback; no-op default in Dart | implemented — pending merge | 2 |
 | G6 | Middleware `onSend` scope | dropped | dropped | forward scope in both | implemented — pending merge | 2 |
-| G7 | SEQUENTIAL listener error | continues, reports each | aborts on first | fix Dart + test | open | 3 |
-| G8 | Intermediate values / immediate unsubscribe | implemented + tested | implemented, untested | add Dart tests | open | 3 |
-| G9 | PARALLEL error forwarding | tested | partially tested | add Dart test | open | 3 |
+| G7 | SEQUENTIAL listener error | continues, reports each | aborts on first | fix Dart + test | implemented — pending merge | 3 |
+| G8 | Intermediate values / immediate unsubscribe | implemented + tested | implemented, untested | add Dart tests | implemented — pending merge | 3 |
+| G9 | PARALLEL error forwarding | tested | partially tested | add Dart + TS tests | implemented — pending merge | 3 |
 | G10 | Hidden public types | enum, `WireDataOnError`, `WireDataValue`, `IWireWithWhenReady` not exported | exported | export in TS | open | 4 |
 | G11 | `numberOfListeners` | class only, not in interface | class only | add to TS interface; document both | open | 4 |
 | G12 | `WireValueFunction` return type | `void` (wrong) | `T?` | fix TS to return `WireDataValue<T>` | open | 4 |

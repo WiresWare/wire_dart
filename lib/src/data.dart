@@ -10,7 +10,7 @@ enum WireDataListenersExecutionMode { SEQUENTIAL, PARALLEL }
 typedef WireDataListener<T> = Future<void> Function(T value);
 typedef WireDataGetter<T> = T Function(WireData<T> that);
 typedef WireDataOnReset<T> = void Function(String, T);
-typedef WireDataOnError<T> = void Function(dynamic error, String key, T value);
+typedef WireDataOnError<T> = Future<void> Function(dynamic error, String key, T value);
 
 class WireDataLockToken {
   bool equal(WireDataLockToken token) => this == token;
@@ -82,32 +82,32 @@ class WireData<T> {
     }
   }
 
+  /// Notifies [listener] if it is still subscribed and forwards any error to
+  /// the data error callback.
+  Future<void> _notifyListener(
+    WireDataListener<T?> listener,
+    T? valueForListener,
+  ) async {
+    if (hasListener(listener)) {
+      try {
+        await listener(valueForListener);
+      } catch (error) {
+        await _onError?.call(error, key, valueForListener);
+      }
+    }
+  }
+
   Future<void> _refreshInParallel(Set<WireDataListener<T?>> listeners, T? valueForListener) async {
     final futures = <Future<void>>[];
     for (final listener in listeners) {
-      futures.add(
-        Future.microtask(() async {
-          try {
-            await listener(valueForListener);
-          } catch (error) {
-            return _onError?.call(error, key, valueForListener);
-          }
-        }),
-      );
+      futures.add(Future.microtask(() => _notifyListener(listener, valueForListener)));
     }
     await Future.wait(futures);
   }
 
   Future<void> _refreshSequentially(Set<WireDataListener<T?>> listeners, T? valueForListener) async {
     for (final listener in listeners) {
-      if (hasListener(listener)) {
-        try {
-          await listener(valueForListener);
-        } catch (error) {
-          print('> WireData -> _refreshSequentially: error = ${error}');
-          return _onError?.call(error, key, valueForListener);
-        }
-      }
+      await Future.microtask(() => _notifyListener(listener, valueForListener));
     }
   }
 
