@@ -8,6 +8,8 @@ class TestWireMiddleware extends WireMiddleware {
 
   Map<String, dynamic> simpleDataStorage;
   Function(dynamic, String, dynamic)? onDataErrorCallback;
+  final List<Object?> sentScopes = [];
+  int resetCount = 0;
 
   @override
   Future<void> onAdd(Wire<dynamic> wire) async {
@@ -36,6 +38,7 @@ class TestWireMiddleware extends WireMiddleware {
 
   @override
   Future<void> onSend(String? signal, [data, scope]) async {
+    sentScopes.add(scope);
     print(
       '> TestWireMiddleware -> onSend: signal = '
       '${signal} | $data | $scope',
@@ -53,6 +56,7 @@ class TestWireMiddleware extends WireMiddleware {
 
   @override
   Future<void> onReset(String key, value) async {
+    resetCount++;
     print(
       '> TestWireMiddleware -> onReset: key = '
       '${key} | $value',
@@ -68,6 +72,7 @@ void main() {
   const GROUP_4_TITLE = '4. Data lock/unlock';
   const GROUP_5_TITLE = '5. Data getters';
   const GROUP_6_TITLE = '6. Chain of commands';
+  const GROUP_7_TITLE = '7. Remove filters and middleware notifications';
 
   group(GROUP_1_TITLE, () {
     const SIGNAL_G1 = 'SIGNAL';
@@ -576,7 +581,7 @@ void main() {
       );
 
       // First send consumes the single reply (counter: 1 -> 0).
-      final first = await Wire.send(signal);
+      await Wire.send(signal);
       expect(callCount, 1,
           reason: 'the single reply must be processed exactly once');
       expect(Wire.get(signal: signal), isEmpty,
@@ -589,6 +594,70 @@ void main() {
       expect(second.list, isEmpty);
     });
   });
+
+  group(GROUP_7_TITLE, () {
+    setUp(() async => Wire.purge(withMiddleware: true));
+
+    test('7.1 Remove applies signal and scope filters together', () async {
+      const signal = 'remove_scope_signal';
+      final scopeA = Object();
+      final scopeB = Object();
+      await Wire.add(scopeA, signal, (_, __) async {});
+      await Wire.add(scopeB, signal, (_, __) async {});
+
+      expect(await Wire.remove(signal: signal, scope: scopeA), isTrue);
+      expect(Wire.get(signal: signal).length, 1);
+      expect(Wire.get(signal: signal).first.scope, same(scopeB));
+
+      expect(await Wire.remove(signal: signal, scope: scopeA), isFalse);
+      expect(Wire.get(signal: signal).length, 1);
+    });
+
+    test('7.2 Middleware onSend receives the scope', () async {
+      final middleware = TestWireMiddleware({});
+      Wire.middleware(middleware);
+      final scope = Object();
+      await Wire.add(scope, 'scope_send_signal', (_, __) async {});
+
+      await Wire.send('scope_send_signal', payload: 'payload', scope: scope);
+
+      expect(middleware.sentScopes.any((sent) => identical(sent, scope)), isTrue);
+    });
+
+    test('7.3 Reset calls middleware onReset', () async {
+      final middleware = TestWireMiddleware({});
+      Wire.middleware(middleware);
+      Wire.data('reset_key', value: 'value');
+
+      await Wire.data('reset_key').reset();
+
+      expect(middleware.resetCount, 1);
+    });
+
+    test('7.4 Reset works when middleware does not override onReset', () async {
+      Wire.middleware(NoResetMiddleware());
+      Wire.data('no_reset_key', value: 'value');
+
+      await expectLater(Wire.data('no_reset_key').reset(), completes);
+    });
+  });
+}
+
+class NoResetMiddleware extends WireMiddleware {
+  @override
+  Future<void> onAdd(Wire<dynamic> wire) async {}
+
+  @override
+  Future<void> onSend(String signal, [Object? payload, Object? scope]) async {}
+
+  @override
+  Future<void> onRemove(String signal, [Object? scope, WireListener<dynamic>? listener]) async {}
+
+  @override
+  Future<void> onData(String key, dynamic prevValue, dynamic nextValue) async {}
+
+  @override
+  Future<void> onDataError(dynamic error, String key, dynamic value) async {}
 }
 
 class PutFindTestObject {}

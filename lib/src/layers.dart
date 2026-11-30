@@ -83,29 +83,32 @@ class WireCommunicateLayer {
 
   Future<bool> remove(String signal, [Object? scope, WireListener<dynamic>? listener]) async {
     final exists = hasSignal(signal);
+    var hasMatchingWiresToRemove = false;
     if (exists) {
       final withScope = scope != null;
       final withListener = listener != null;
-      final toRemoveList = <Wire<dynamic>>[];
+      final listToRemove = <Wire<dynamic>>[];
       final hasWires = _wireIdsBySignal.containsKey(signal);
       if (hasWires) {
-        for (final wireId in _wireIdsBySignal[signal]!) {
+        final wireIds = _wireIdsBySignal[signal]!;
+        for (final wireId in wireIds) {
           if (_wireById.containsKey(wireId)) {
             final wire = _wireById[wireId]!;
             final isWrongScope = withScope && scope != wire.scope;
             final isWrongListener = withListener && !wire.listenerEqual(listener);
             if (isWrongScope || isWrongListener) continue;
-            toRemoveList.add(wire);
+            listToRemove.add(wire);
           }
         }
       }
-      if (toRemoveList.isNotEmpty) {
-        for (final wire in toRemoveList) {
+      hasMatchingWiresToRemove = listToRemove.isNotEmpty;
+      if (hasMatchingWiresToRemove) {
+        for (final wire in listToRemove) {
           await _removeWire(wire);
         }
       }
     }
-    return exists;
+    return exists && hasMatchingWiresToRemove;
   }
 
   Future<void> clear() async {
@@ -201,8 +204,8 @@ class WireMiddlewaresLayer {
     return _process((WireMiddleware mw) => mw.onRemove(signal, scope, listener));
   }
 
-  Future<void> onSend(String signal, dynamic payload) async {
-    return _process((WireMiddleware mw) => mw.onSend(signal, payload));
+  Future<void> onSend(String signal, dynamic payload, [Object? scope]) async {
+    return _process((WireMiddleware mw) => mw.onSend(signal, payload, scope));
   }
 
   Future<void> onAdd(Wire<dynamic> wire) async {
