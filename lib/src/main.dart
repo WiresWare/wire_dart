@@ -22,7 +22,10 @@ abstract class WireMiddleware {
   Future<void> onRemove(String signal, [Object? scope, WireListener<dynamic>? listener]);
   Future<void> onData(String key, dynamic prevValue, dynamic nextValue);
   Future<void> onDataError(dynamic error, String key, dynamic value);
-  Future<void> onReset(String key, dynamic value);
+
+  /// Optional hook. Implementations that do not need reset notifications can
+  /// keep the default no-op body.
+  Future<void> onReset(String key, dynamic value) async {}
 }
 
 class Wire<T> {
@@ -162,7 +165,7 @@ class Wire<T> {
   ///
   /// Returns WireSendResults which contains data from all listeners that react on the signal
   static Future<WireSendResults> send<T>(String signal, {T? payload, Object? scope}) async {
-    await _MIDDLEWARE_LAYER.onSend(signal, payload);
+    await _MIDDLEWARE_LAYER.onSend(signal, payload, scope);
     return _COMMUNICATION_LAYER.send(signal, payload, scope);
   }
 
@@ -180,9 +183,9 @@ class Wire<T> {
   /// All middleware will be informed from [WireMiddleware.onRemove] after signal removed, only if existed
   /// Returns [bool] telling signal existed in communication layer
   static Future<bool> remove({String? signal, Object? scope, WireListener<dynamic>? listener}) async {
-    if (signal != null) return _removeAllBySignal(signal, listener: listener);
-    if (scope != null) return (await _removeAllByScope(scope, listener: listener)).isNotEmpty;
-    if (listener != null) return (await _removeAllByListener(listener)).isNotEmpty;
+    if (signal != null) return _removeAllBySignal(signal, scope: scope, listener: listener);
+    if (scope != null) return (await _removeAllByScope(scope, listener: listener)).any((removed) => removed);
+    if (listener != null) return (await _removeAllByListener(listener)).any((removed) => removed);
     return false;
   }
 

@@ -127,12 +127,12 @@ itself still needs a decision.
 
 | ID | Area | wire_ts now | wire_dart now | Target / decision | Status | Theme |
 |---|---|---|---|---|---|---|
-| G1 | Replies handler removal | remove after handler | remove before handler (race fix) | backport race fix to TS + test | open | 2 |
-| G2 | `signalHasNoSubscribers` | last wire's counter | `!hasSignal()` after send | use Dart semantics in TS | open | 2 |
-| G3 | `remove(signal + scope)` | scope forwarded | scope ignored | forward scope in Dart | open | 2 |
-| G4 | False-positive remove result | `.length > 0` of bools | `.isNotEmpty` of bools | report success only if a wire was removed | open | 2 |
-| G5 | Reset notification | `onData(key, prev, undefined)` | dedicated `onReset` | optional `onReset` in TS with `onData` fallback; no-op default in Dart | decided — open | 2 |
-| G6 | Middleware `onSend` scope | dropped | dropped | forward scope in both | open | 2 |
+| G1 | Replies handler removal | remove after handler | remove before handler (race fix) | backport race fix to TS + test | implemented — pending merge | 2 |
+| G2 | `signalHasNoSubscribers` | last wire's counter | `!hasSignal()` after send | use Dart semantics in TS | implemented — pending merge | 2 |
+| G3 | `remove(signal + scope)` | scope forwarded | scope ignored | forward scope in Dart | implemented — pending merge | 2 |
+| G4 | False-positive remove result | `.length > 0` of bools | `.isNotEmpty` of bools | report success only if a wire was removed | implemented — pending merge | 2 |
+| G5 | Reset notification | `onData(key, prev, undefined)` | dedicated `onReset` | optional `onReset` in TS with `onData` fallback; no-op default in Dart | implemented — pending merge | 2 |
+| G6 | Middleware `onSend` scope | dropped | dropped | forward scope in both | implemented — pending merge | 2 |
 | G7 | SEQUENTIAL listener error | continues, reports each | aborts on first | fix Dart + test | open | 3 |
 | G8 | Intermediate values / immediate unsubscribe | implemented + tested | implemented, untested | add Dart tests | open | 3 |
 | G9 | PARALLEL error forwarding | tested | partially tested | add Dart test | open | 3 |
