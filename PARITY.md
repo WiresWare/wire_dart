@@ -56,7 +56,7 @@ Any change to this contract requires a PR in **both** repositories.
 - `WireSendResults` exposes `list`, `hasError`, `errors`, `errorsString`,
   and `signalHasNoSubscribers` in both libraries.
 - Error codes are shared: `WR:1001`, `WR:2001`, `WR:3000`, `WR:3001`, `WR:3003`, `WR:3004`,
-  `WR:3005`, `WR:3006`, `WR:4001`, `WR:4002`, `WR:5001`.
+  `WR:3005`, `WR:3006`, `WR:4001`, `WR:4002`.
 - Missing data raises a typed error (`Error` in TS, `Exception` in Dart) with the same message.
 - `WireValueFunction` is a value producer: it receives the previous value and returns the next one.
 
@@ -136,12 +136,12 @@ itself still needs a decision.
 | G7 | SEQUENTIAL listener error | continues, reports each | aborts on first | fix Dart + test | implemented — pending merge | 3 |
 | G8 | Intermediate values / immediate unsubscribe | implemented + tested | implemented, untested | add Dart tests | implemented — pending merge | 3 |
 | G9 | PARALLEL error forwarding | tested | partially tested | add Dart + TS tests | implemented — pending merge | 3 |
-| G10 | Hidden public types | enum, `WireDataOnError`, `WireDataValue`, `IWireWithWhenReady` not exported | exported | export in TS | open | 4 |
-| G11 | `numberOfListeners` | class only, not in interface | class only | add to TS interface; document both | open | 4 |
-| G12 | `WireValueFunction` return type | `void` (wrong) | `T?` | fix TS to return `WireDataValue<T>` | open | 4 |
-| G13 | `WireSendResults.errorsString` | missing | present | add to TS + test | open | 4 |
-| G14 | Naming | `many` / `getByWID` | `addMany` / `getByWireId` | only `addMany` / `getByWireId` in both; remove TS names, no aliases | decided — open | 4 |
-| G15 | WR:5001 | n/a | declared, unused | implement or remove | open | 4 |
+| G10 | Hidden public types | enum, `WireDataOnError`, `WireDataValue`, `IWireWithWhenReady` not exported | exported | export in TS | implemented — pending merge | 4 |
+| G11 | `numberOfListeners` | class only, not in interface | class only | add to TS interface; document both | implemented — pending merge | 4 |
+| G12 | `WireValueFunction` return type | `void` (wrong) | `T?` | fix TS to return `WireDataValue<T>` | implemented — pending merge | 4 |
+| G13 | `WireSendResults.errorsString` | missing | present | add to TS + test | implemented — pending merge | 4 |
+| G14 | Naming | `many` / `getByWID` | `addMany` / `getByWireId` | only `addMany` / `getByWireId` in both; remove TS names, no aliases | implemented — pending merge | 4 |
+| G15 | WR:5001 | n/a | declared, unused | remove the unused constant | implemented — pending merge | 4 |
 | G16 | `WireMixinWithWireData.update` | `refresh(data)` | `refresh()` | align Dart + test | open | 5 |
 | G17 | Missing-data error | string reject | string error | typed `Error` / `Exception`, same message | decided — open | 5 |
 | G18 | Database service shape | fully async | mixed sync/async | make Dart fully async; fix TS inverted `exist` | decided — open | 5 |

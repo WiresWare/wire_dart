@@ -73,6 +73,7 @@ void main() {
   const GROUP_5_TITLE = '5. Data getters';
   const GROUP_6_TITLE = '6. Chain of commands';
   const GROUP_7_TITLE = '7. Remove filters and middleware notifications';
+  const GROUP_8_TITLE = '8. Public API surface';
 
   group(GROUP_1_TITLE, () {
     const SIGNAL_G1 = 'SIGNAL';
@@ -712,6 +713,38 @@ void main() {
       Wire.data('no_reset_key', value: 'value');
 
       await expectLater(Wire.data('no_reset_key').reset(), completes);
+    });
+  });
+
+  group(GROUP_8_TITLE, () {
+    const DUPLICATE_LOOKUP_SIGNAL = 'duplicate_lookup';
+
+    setUp(() async => Wire.purge(withMiddleware: true));
+
+    test('8.1 get(wireId:) returns the matching wire', () async {
+      final scope = Object();
+      final wire = await Wire.add(scope, 'get_wire_id', (_, __) async {});
+
+      expect(Wire.get(wireId: wire.id), [wire]);
+    });
+
+    test('8.2 Combining criteria accumulates duplicates', () async {
+      final scope = Object();
+      await Wire.add(scope, DUPLICATE_LOOKUP_SIGNAL, (_, __) async {});
+
+      expect(Wire.get(signal: DUPLICATE_LOOKUP_SIGNAL, scope: scope).length, 2);
+    });
+
+    test('8.3 errorsString lists every reported error', () async {
+      const signal = 'errors_string_signal';
+      await Wire.add(Object(), signal, (_, __) async => throw Exception('first'));
+      await Wire.add(Object(), signal, (_, __) async => throw Exception('second'));
+
+      final results = await Wire.send(signal);
+
+      expect(results.errors.length, 2);
+      expect(results.errorsString, contains('first'));
+      expect(results.errorsString, contains('second'));
     });
   });
 }
