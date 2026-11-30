@@ -74,6 +74,7 @@ void main() {
   const GROUP_6_TITLE = '6. Chain of commands';
   const GROUP_7_TITLE = '7. Remove filters and middleware notifications';
   const GROUP_8_TITLE = '8. Public API surface';
+  const GROUP_9_TITLE = '9. Utilities';
 
   group(GROUP_1_TITLE, () {
     const SIGNAL_G1 = 'SIGNAL';
@@ -747,6 +748,98 @@ void main() {
       expect(results.errorsString, contains('second'));
     });
   });
+
+  group(GROUP_9_TITLE, () {
+    setUp(() async => Wire.purge(withMiddleware: true));
+
+    test('9.1 Missing data fails with a typed exception', () async {
+      final component = TestWireDataComponent();
+
+      await expectLater(component.get('absent_key'), throwsA(isA<Exception>()));
+      await expectLater(
+        component.get('absent_key'),
+        throwsA(predicate((e) => e.toString().contains('Error: missing data on key - absent_key'))),
+      );
+    });
+
+    test('9.2 update refreshes with the supplied value', () async {
+      const key = 'utility_update_key';
+      final component = TestWireDataComponent();
+      final received = <int?>[];
+      Wire.data<int>(key).subscribe((value) async => received.add(value));
+
+      component.update<int>(key, data: 1);
+      component.update<int>(key);
+      await Future.delayed(Duration.zero);
+
+      expect(received, [1, null]);
+    });
+
+    test('9.3 Database service is asynchronous and tracks keys', () async {
+      final service = TestDatabaseService();
+
+      expect(await service.exist('key'), isFalse);
+      await service.save('key', 'value');
+      expect(await service.exist('key'), isTrue);
+      expect(await service.retrieve('key'), 'value');
+      await service.delete('key');
+      expect(await service.exist('key'), isFalse);
+    });
+
+    test('9.4 Database mixin stringifies values and deletes only existing keys', () async {
+      final component = TestDatabaseComponent(TestDatabaseService());
+
+      await component.persist('object', {'a': 1});
+      expect(await component.retrieve('object'), '{"a":1}');
+      await component.delete('object');
+      expect(await component.retrieve('object'), isNull);
+      await component.delete('absent');
+    });
+
+    test('9.5 whenReady resolves for available keys and rejects for missing ones', () async {
+      Wire.data<int>('ready_key', value: 7);
+
+      final ready = TestReadyCommand(['ready_key']);
+      expect((await ready.whenReady)['ready_key'], 7);
+
+      final missing = TestReadyCommand(['absent_key']);
+      await expectLater(missing.whenReady, throwsA(isA<Exception>()));
+    });
+  });
+}
+
+class TestWireDataComponent with WireMixinWithWireData {}
+
+class TestDatabaseService extends WireDatabaseServiceAbstract {
+  final _storage = <String, dynamic>{};
+
+  @override
+  Future<bool> init([String? key]) async => true;
+
+  @override
+  Future<bool> exist(String key) async => _storage.containsKey(key);
+
+  @override
+  Future<dynamic> retrieve(String key) async => _storage[key];
+
+  @override
+  Future<void> save(String key, dynamic data) async => _storage[key] = data;
+
+  @override
+  Future<void> delete(String key) async => _storage.remove(key);
+}
+
+class TestDatabaseComponent with WireMixinWithDatabase {
+  TestDatabaseComponent(WireDatabaseServiceAbstract service) {
+    databaseService = service;
+  }
+}
+
+class TestReadyCommand extends WireCommandWithRequiredData<int> {
+  TestReadyCommand(List<String> keys) : super(requiredDataKeys: keys);
+
+  @override
+  Future<int?> execute() async => null;
 }
 
 class NoResetMiddleware extends WireMiddleware {

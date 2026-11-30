@@ -70,6 +70,8 @@ Any change to this contract requires a PR in **both** repositories.
   value fails with `WR:3004`.
 - Every value assignment triggers its own refresh, so rapid successive writes deliver every
   intermediate value in order.
+- `refresh(value)` notifies listeners with the given value; omitting the argument in Dart uses
+  the stored value, while an explicit null is delivered as null. TS always takes the value.
 - Listeners are snapshotted before traversal. Unsubscribing mid-refresh prevents a pending
   invocation.
 - `listenersExecutionMode` defaults to `SEQUENTIAL` and can be set per instance.
@@ -142,11 +144,11 @@ itself still needs a decision.
 | G13 | `WireSendResults.errorsString` | missing | present | add to TS + test | implemented — pending merge | 4 |
 | G14 | Naming | `many` / `getByWID` | `addMany` / `getByWireId` | only `addMany` / `getByWireId` in both; remove TS names, no aliases | implemented — pending merge | 4 |
 | G15 | WR:5001 | n/a | declared, unused | remove the unused constant | implemented — pending merge | 4 |
-| G16 | `WireMixinWithWireData.update` | `refresh(data)` | `refresh()` | align Dart + test | open | 5 |
-| G17 | Missing-data error | string reject | string error | typed `Error` / `Exception`, same message | decided — open | 5 |
-| G18 | Database service shape | fully async | mixed sync/async | make Dart fully async; fix TS inverted `exist` | decided — open | 5 |
-| G19 | Readiness naming | `whenReady` getter | `whenRequiredDataReady` field | align; test missing-key case | open | 5 |
-| G20 | Utility-layer tests | none | none | add in both | open | 5 |
+| G16 | `WireMixinWithWireData.update` | `refresh(data)` | `refresh()` | align Dart + test | implemented — pending merge | 5 |
+| G17 | Missing-data error | string reject | string error | typed `Error` / `Exception`, same message | implemented — pending merge | 5 |
+| G18 | Database service shape | abstract service with no implementation | mixed sync/async | make Dart fully async; keep TS service abstract with no implementation | implemented — pending merge | 5 |
+| G19 | Readiness naming | `whenReady` getter | `whenRequiredDataReady` field | single name `whenReady`; test missing-key case | implemented — pending merge | 5 |
+| G20 | Utility-layer tests | none | none | add in both | implemented — pending merge | 5 |
 | G21 | README accuracy | stale signatures | current | rewrite TS README, cross-link both | open | 6 |
 | G22 | In-development notes | absent | present for viewer | document in both | open | 6 |
 | G23 | Error-code table | absent | partial | shared table in both READMEs | open | 6 |
@@ -160,7 +162,8 @@ itself still needs a decision.
 | G5 | Optional `onReset` in TS with `onData` fallback; no-op default in Dart | 2026-11-27 |
 | G14 | Keep only `addMany` / `getByWireId`; remove TS `many` / `getByWID`, no aliases | 2026-11-29 |
 | G17 | Typed `Error` (TS) / `Exception` (Dart), identical message text | 2026-11-27 |
-| G18 | Make the Dart database service fully async; fix TS inverted `exist` | 2026-11-27 |
+| G18 | Make the Dart database service fully async; keep TS `WireDatabaseService` abstract with no implementation | 2026-11-27, revised 2026-12-01 |
+| G19 | Use `whenReady` in both; rename Dart's `whenRequiredDataReady` | 2026-12-01 |
 
 ## 6. Change process
 

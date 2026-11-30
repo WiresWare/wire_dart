@@ -256,7 +256,7 @@ The library ships helper classes and mixins for the patterns used above. They ar
 
 - `WireCommandAbstract<T>` — the abstract `execute()` contract.
 - `WireCommandWithWireData<T>` — command base that mixes in `WireMixinWithWireData`.
-- `WireCommandWithRequiredData<T>` — command that waits for required data keys via `whenRequiredDataReady`.
+- `WireCommandWithRequiredData<T>` — command that waits for required data keys via `whenReady`.
 - `WireMixinWithWireData` — `has`, `hasNot`, `get`, `getMany`, `update`, `reset`, `remove`.
 - `WireMixinWithDatabase` and `WireDatabaseServiceAbstract` — persistence helpers (`exist`, `retrieve`, `persist`, `delete`).
 - `WireMixinWithWhenReady` — a `whenReady` future for components that initialise asynchronously.
@@ -472,7 +472,7 @@ typedef WireListener<T> = Future<dynamic> Function(T? payload, int wireId);
 ```dart
 WireData<T>         subscribe(WireDataListener<T?> listener)
 Future<WireData<T>> unsubscribe({WireDataListener<T?>? listener, bool immediate = false})
-Future<void>        refresh([T? optionalValue])
+Future<void>        refresh([Object? optionalValue])
 Future<void>        reset()
 Future<void>        remove({bool clean = false})
 T? get value
@@ -485,6 +485,9 @@ int get numberOfListeners
 bool hasListener(WireDataListener<T?> listener)
 WireDataListenersExecutionMode get listenersExecutionMode
 ```
+
+`refresh()` notifies listeners with the stored value; `refresh(null)` notifies
+them with an explicit null, and `refresh(value)` with the given value.
 
 `listenersExecutionMode` selects how listeners are notified on a value change:
 `enum WireDataListenersExecutionMode { SEQUENTIAL, PARALLEL }`. It defaults to
