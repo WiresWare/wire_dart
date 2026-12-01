@@ -149,9 +149,9 @@ itself still needs a decision.
 | G18 | Database service shape | abstract service with no implementation | mixed sync/async | make Dart fully async; keep TS service abstract with no implementation | implemented — pending merge | 5 |
 | G19 | Readiness naming | `whenReady` getter | `whenRequiredDataReady` field | single name `whenReady`; test missing-key case | implemented — pending merge | 5 |
 | G20 | Utility-layer tests | none | none | add in both | implemented — pending merge | 5 |
-| G21 | README accuracy | stale signatures | current | rewrite TS README, cross-link both | open | 6 |
-| G22 | In-development notes | absent | present for viewer | document in both | open | 6 |
-| G23 | Error-code table | absent | partial | shared table in both READMEs | open | 6 |
+| G21 | README accuracy | stale signatures | current | rewrite TS README, cross-link both | implemented — pending merge | 6 |
+| G22 | In-development notes | absent | present for viewer | document in both | implemented — pending merge | 6 |
+| G23 | Error-code table | absent | partial | shared table in both READMEs | implemented — pending merge | 6 |
 | G24 | UML / terminology | no diagram | canonical `.puml` | add TS diagram or declare Dart diagram canonical | open | 7 |
 | G25 | Test parity map | n/a | n/a | add mapping table (theme 8) | open | 8 |
 
