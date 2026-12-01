@@ -5,6 +5,10 @@ import 'package:wire/src/const.dart';
 /// Github: https://github.com/vladimircores
 /// License: APACHE LICENSE, VERSION 2.0
 ///
+/// Distinguishes `refresh()` (use the stored value) from `refresh(null)`
+/// (notify listeners with an explicit null).
+const Object _NO_REFRESH_VALUE = Object();
+
 enum WireDataListenersExecutionMode { SEQUENTIAL, PARALLEL }
 
 typedef WireDataListener<T> = Future<void> Function(T value);
@@ -71,9 +75,9 @@ class WireData<T> {
     return opened; // throw ERROR__DATA_CANNOT_OPEN
   }
 
-  Future<void> refresh([T? optionalValue]) async {
+  Future<void> refresh([Object? optionalValue = _NO_REFRESH_VALUE]) async {
     if (_listeners.isEmpty) return;
-    final valueForListener = optionalValue ?? value;
+    final valueForListener = identical(optionalValue, _NO_REFRESH_VALUE) ? value : optionalValue as T?;
     final listeners = Set<WireDataListener<T?>>.from(_listeners);
     if (listenersExecutionMode == WireDataListenersExecutionMode.PARALLEL) {
       return _refreshInParallel(listeners, valueForListener);

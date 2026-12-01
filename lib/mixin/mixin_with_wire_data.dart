@@ -10,7 +10,7 @@ mixin WireMixinWithWireData {
     if (has(dataKey)) {
       return Future.value(Wire.data<T>(dataKey).value);
     } else {
-      return Future.error('Error: missing data on key - ${dataKey}');
+      return Future.error(Exception('Error: missing data on key - $dataKey'));
     }
   });
 
@@ -23,7 +23,7 @@ mixin WireMixinWithWireData {
     if (data != null) {
       Wire.data<T>(dataKey, value: data);
     } else if (refresh) {
-      Wire.data<T>(dataKey).refresh();
+      Wire.data<T>(dataKey).refresh(data);
     }
   }
 

@@ -15,21 +15,23 @@ bool isPrimitive(dynamic value) {
 mixin WireMixinWithDatabase {
   late final WireDatabaseServiceAbstract databaseService;
 
-  bool exist(String key) => databaseService.exist(key);
+  Future<bool> exist(String key) => databaseService.exist(key);
   Future<dynamic> retrieve(String key) => databaseService.retrieve(key);
   // ignore: empty_catches
-  void persist(String key, dynamic value) {
+  Future<void> persist(String key, dynamic value) async {
     print('> WireMixinWithDatabase -> persist: key = $key | $value | isPrimitive(${isPrimitive(value)})');
     try {
       if (value == null) {
-        delete(key);
+        await delete(key);
         return;
       }
-      databaseService.save(key, isPrimitive(value) ? value.toString() : jsonEncode(value));
+      await databaseService.save(key, isPrimitive(value) ? value.toString() : jsonEncode(value));
     } catch (e) {
       print('> WireMixinWithDatabase -> failed to persist data: key = $key | $value');
     }
   }
 
-  void delete(String key) => {if (exist(key)) databaseService.delete(key)};
+  Future<void> delete(String key) async {
+    if (await exist(key)) await databaseService.delete(key);
+  }
 }
