@@ -151,6 +151,66 @@ package "wire::src::results.dart" {
   }
 }
 
+package "wire::abstract" {
+  abstract class "WireCommandAbstract<T>" {
+    +Future<T?> execute()
+  }
+
+  abstract class "WireDatabaseServiceAbstract" {
+    +Future<bool> init()
+    +Future<bool> exist()
+    +Future<dynamic> retrieve()
+    +Future<void> save()
+    +Future<void> delete()
+  }
+}
+
+package "wire::mixin" {
+  class "WireMixinWithWireData" <<mixin>> {
+    +bool has()
+    +bool hasNot()
+    +Future<T> get()
+    +Future<Map<String, dynamic>> getMany()
+    +void update()
+    +void reset()
+    +Future<void> remove()
+  }
+
+  class "WireMixinWithDatabase" <<mixin>> {
+    +WireDatabaseServiceAbstract databaseService
+    +Future<bool> exist()
+    +Future<dynamic> retrieve()
+    +Future<void> persist()
+    +Future<void> delete()
+  }
+
+  class "WireMixinWithWhenReady" <<mixin>> {
+    +Future<bool> whenReady
+  }
+}
+
+package "wire::utils" {
+  abstract class "WireCommandWithWireData<T>" {
+  }
+
+  abstract class "WireCommandWithRequiredData<T>" {
+    +Future<Map<String, dynamic>> whenReady
+  }
+
+  class "WireViewerMiddleware" {
+    +Future<void> onAdd()
+    +Future<void> onData()
+    +Future<void> onRemove()
+    +Future<void> onSend()
+    +Future<void> onDataError()
+    +Future<void> onReset()
+  }
+}
+
+note right of "WireViewerMiddleware"
+  In development; internal, not exported from wire.dart
+end note
+
 "Wire<T>" o-- "WireCommunicateLayer"
 "Wire<T>" o-- "WireDataContainerLayer"
 "Wire<T>" o-- "WireMiddlewaresLayer"
@@ -162,4 +222,10 @@ package "wire::src::results.dart" {
 "WireData<T>" ..> "WireDataLockToken"
 "WireData<T>" ..> "WireDataListenersExecutionMode"
 "WireSendResults" o-- "WireSendError"
+"WireCommandAbstract<T>" <|-- "WireCommandWithWireData<T>"
+"WireCommandWithWireData<T>" <|-- "WireCommandWithRequiredData<T>"
+"WireCommandWithWireData<T>" ..> "WireMixinWithWireData"
+"WireMixinWithDatabase" ..> "WireDatabaseServiceAbstract"
+"WireMixinWithWireData" ..> "Wire<T>"
+"WireViewerMiddleware" --|> "WireMiddleware"
 @enduml
