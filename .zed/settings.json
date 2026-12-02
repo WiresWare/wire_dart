@@ -1,0 +1,9 @@
+{
+  "soft_wrap": "none",
+  "languages": {
+    "Dart": {
+      "formatter": "language_server",
+      "format_on_save": "on"
+    }
+  }
+}

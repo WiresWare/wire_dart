@@ -24,7 +24,7 @@ The companion TypeScript implementation lives in [wire_ts](https://github.com/Wi
 
 ## A library aimed at decoupling UI from business logic
 
-![Schema](assets/wire-schema.jpeg)
+![Schema](https://raw.githubusercontent.com/WiresWare/wire_dart/master/assets/wire-schema.jpeg)
 
 ## Diagram steps and terminology
 
@@ -332,7 +332,7 @@ The [`CounterDisplay`](example/counter/lib/mvc/view/components/counter_display.d
 
 This is what data distribution might look like in an app:
 
-![Schema](assets/wire-data-keys-distribution.jpg)
+![Schema](https://raw.githubusercontent.com/WiresWare/wire_dart/master/assets/wire-data-keys-distribution.jpg)
 
 #### Network communication
 
@@ -391,7 +391,7 @@ In a controller, you decide how to process input data, perform calculations, and
 The [Flux pattern](https://facebook.github.io/flux/docs/in-depth-overview) is a variation of the MVC idea in which **data flow is unidirectional** and controllers are replaced with so-called "controller-views":
 > "Views often found at the top of the hierarchy that retrieve data from the stores and pass this data down to their children."
 
-![Flux diagram](./assets/wire-flux-concept.svg)
+![Flux diagram](https://raw.githubusercontent.com/WiresWare/wire_dart/master/assets/wire-flux-concept.svg)
 
 In general, though, it's all MVC. **Wire** incorporates these ideas from Flux, but it also lets data consumers react to signals from other parts of the system — basically from anywhere — and provides a way to subscribe to data changes manually. The basic flow is as follows:
 1. Consumers request data and subscribe to its updates, registering reactions.
@@ -531,7 +531,7 @@ abstract class WireMiddleware {
 }
 ```
 
-![UML](uml/configuration.png)
+![UML](https://raw.githubusercontent.com/WiresWare/wire_dart/master/uml/configuration.png)
 
 The TypeScript implementation has a matching diagram in [wire_ts/uml](https://github.com/WiresWare/wire_ts/tree/master/uml). Both libraries follow the shared behavior contract in [PARITY.md](PARITY.md).
 
@@ -577,7 +577,7 @@ Both implementations share the same codes:
 
 **2.1 Dart Web and HTML template (or commands)**
 
-![Todo web with Wire](assets/wire_example_todo_web.gif)
+![Todo web with Wire](https://raw.githubusercontent.com/WiresWare/wire_dart/master/assets/wire_example_todo_web.gif)
 - Open IntelliJ IDEA.
 - Select the build target — Dart Web — pointing to `example/todo/web/index.html`.
 - Run Debug.
@@ -589,7 +589,7 @@ Both implementations share the same codes:
 
 ### 2.3 Todo Angular (deprecated)
 
-![Todo Example with AngularDart using shared code](assets/wire_example_todo_angular.gif)
+![Todo Example with AngularDart using shared code](https://raw.githubusercontent.com/WiresWare/wire_dart/master/assets/wire_example_todo_angular.gif)
 
 AngularDart is no longer supported and this example has no null-safety support.
 - Import `example/_shared` and `example/todo-angular` as modules in IntelliJ IDEA and run `dart pub get` in both.
