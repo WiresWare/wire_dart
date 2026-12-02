@@ -1,3 +1,28 @@
+## Version 1.7.0:
+
+This release completes the functionality and documentation sync with the TypeScript implementation (`wire-ts` 1.4.0). The shared behavior contract is recorded in `PARITY.md`.
+
+**Breaking changes**
+
+- `WireDatabaseServiceAbstract` and `WireMixinWithDatabase` are now fully asynchronous (`Future<bool> exist`, `Future<void> save`/`delete`).
+- `WireCommandWithRequiredData.whenRequiredDataReady` was renamed to `whenReady`, matching `WireMixinWithWhenReady` and the TypeScript library.
+- `WireMixinWithWireData.get` throws a typed `Exception` instead of a plain string when a key is missing.
+- `WireData.refresh` uses a sentinel so an explicit `refresh(null)` notifies listeners with null, while `refresh()` uses the stored value.
+
+**Behavior fixes and additions**
+
+- `remove` applies all supplied filters, and middleware `onSend` now receives the send scope.
+- `WireMiddleware.onReset` has a default no-op body; reset notifications no longer require an override.
+- SEQUENTIAL listener execution continues after errors and reports each one to `onDataError`; PARALLEL reports each rejection individually. Immediate unsubscribe prevents just-scheduled listener calls.
+- `WireMixinWithWireData.update` passes the value into `refresh(data)`.
+- The unused `WR:5001` error constant was removed; both libraries now share codes `WR:1001`–`WR:4002`.
+- Added tests for remove filters, middleware notifications, public API behavior, and utilities; added a test-name parity map to `PARITY.md`.
+
+**Documentation**
+
+- README cross-links `wire-ts` and `PARITY.md`, documents current API behavior, the async database contract, and the shared error-code table.
+- The UML class diagram was extended with commands, mixins, utilities, database contracts, and the in-development viewer middleware.
+
 ## Version 1.6.2:
 
 - Fixed a replies race condition: a wire that exhausts its replies is now removed from the lookup maps before its handler runs, so a handler that re-sends the same signal cannot re-trigger it.

@@ -153,7 +153,7 @@ itself still needs a decision.
 | G22 | In-development notes | absent | present for viewer | document in both | implemented — pending merge | 6 |
 | G23 | Error-code table | absent | partial | shared table in both READMEs | implemented — pending merge | 6 |
 | G24 | UML / terminology | no diagram | canonical `.puml` | add TS diagram; extend Dart diagram with utilities; regenerate both | implemented — pending merge | 7 |
-| G25 | Test parity map | n/a | n/a | add mapping table (theme 8) | open | 8 |
+| G25 | Test parity map | n/a | n/a | add mapping table (theme 8) | implemented — pending merge | 8 |
 
 ## 5. Decision log
 
@@ -165,7 +165,30 @@ itself still needs a decision.
 | G18 | Make the Dart database service fully async; keep TS `WireDatabaseService` abstract with no implementation | 2026-11-27, revised 2026-12-01 |
 | G19 | Use `whenReady` in both; rename Dart's `whenRequiredDataReady` | 2026-12-01 |
 
-## 6. Change process
+## 6. Test parity map
+
+Each test file in `wire_ts` has a counterpart in `wire_dart/test/wire_test.dart`:
+
+| TypeScript test | Dart tests | Behavior |
+|---|---|---|
+| `test/1-subscriptions.test.ts` | group 1 (`1.x`) | send, has, put/find, addMany, remove by scope/listener |
+| `test/2-purge-remove.test.ts` | group 2 (`2.x`) | purge and remove |
+| `test/3-data-access.test.ts` | `3.1`, `3.2` | data access and generics |
+| `test/4-data-lock.test.ts` | `4.1` | lock/unlock tokens |
+| `test/5-data-getters.test.ts` | `5.1` | getters |
+| `test/6-chain-commands.test.ts` | `6.1` | command chain and reply exhaustion |
+| `test/7-data-subscribe.test.ts` | `3.5`, `3.7` | subscribe/unsubscribe, immediate unsubscribe |
+| `test/8-data-intermediate-values.test.ts` | `3.6` | intermediate values on rapid writes |
+| `test/9-data-listeners-execution-mode.test.ts` | `3.4` | SEQUENTIAL / PARALLEL modes |
+| `test/10-robust-error-handling.test.ts` | `3.3`, `3.8`, `3.9` | listener error reporting in both modes |
+| `test/11-replies-race-condition.test.ts` | `6.2` | re-sending an exhausted signal |
+| `test/12-remove-and-middleware.test.ts` | `7.1`–`7.4` | remove filters, send scope, reset hooks |
+| `test/13-public-api.test.ts` | `8.1`–`8.3` | barrel exports, wireId lookup, duplicates, errorsString |
+| `test/14-utilities.test.ts` | `9.1`–`9.5` | commands, database, wire-data utilities, readiness |
+
+The Dart viewer middleware is in development and has no TypeScript counterpart.
+
+## 7. Change process
 
 1. Work in one branch per theme in each repository, based on latest `master`.
 2. Update this file in the same PR when behavior or status changes.
