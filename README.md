@@ -47,7 +47,7 @@ Terms used throughout this document:
 - **Scope** — the object that owns a handler, used to group and later remove related wires.
 - **Data API** — the set of string keys a component consumes as data.
 - **Signals API** — the set of string keys a component produces or reacts to.
-- **`WireData`** — an observable container holding the value for one data key (Data Container Layer).
+- **WireData** — an observable container holding the value for one data key (Data Container Layer).
 - **Middleware** — an observer of add/send/remove/data events, typically used for persistence or logging.
 
 "Box" in the examples means a logical component: a controller, model, view, or middleware.
