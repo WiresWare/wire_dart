@@ -2,6 +2,8 @@
 
 Wire implements the ["Strings API"](https://medium.com/@vladimir.cores/introduction-of-strings-api-741f080ec63d) idea: a system's components — logical or visual — are described with sets of string keys instead of direct references. It provides two layers built from string keys: one binds keys to handlers (**communication**), the other binds keys to data observers (**data container**). One set of keys describes the data a component consumes (its **Data API**); another describes the signals it produces or reacts to (its **Signals API**).
 
+The companion TypeScript implementation lives in [wire_ts](https://github.com/WiresWare/wire_ts). Both libraries follow the shared behavior contract in [PARITY.md](PARITY.md).
+
 ## Contents
 
 - [A library aimed at decoupling UI from business logic](#a-library-aimed-at-decoupling-ui-from-business-logic)
@@ -16,6 +18,7 @@ Wire implements the ["Strings API"](https://medium.com/@vladimir.cores/introduct
 - [Wire in Flutter / `WireDataBuilder<T>`](#wire-in-flutter--wiredatabuildert)
 - [Wire API](#wire-api)
 - [API behavior and caveats](#api-behavior-and-caveats)
+- [Error codes](#error-codes)
 - [Examples](#examples)
 - [License](#license)
 
@@ -257,8 +260,8 @@ The library ships helper classes and mixins for the patterns used above. They ar
 - `WireCommandAbstract<T>` — the abstract `execute()` contract.
 - `WireCommandWithWireData<T>` — command base that mixes in `WireMixinWithWireData`.
 - `WireCommandWithRequiredData<T>` — command that waits for required data keys via `whenReady`.
-- `WireMixinWithWireData` — `has`, `hasNot`, `get`, `getMany`, `update`, `reset`, `remove`.
-- `WireMixinWithDatabase` and `WireDatabaseServiceAbstract` — persistence helpers (`exist`, `retrieve`, `persist`, `delete`).
+- `WireMixinWithWireData` — `has`, `hasNot`, `get`, `getMany`, `update`, `reset`, `remove`. `get` throws a typed `Exception` for a missing key.
+- `WireMixinWithDatabase` and `WireDatabaseServiceAbstract` — persistence helpers (`exist`, `retrieve`, `persist`, `delete`). The service contract is fully asynchronous; implement it with `Future`-returning methods. `persist` JSON-encodes non-primitive values.
 - `WireMixinWithWhenReady` — a `whenReady` future for components that initialise asynchronously.
 
 `WireViewerMiddleware` is a logging middleware that is still **in development** (not ready for general use); it lives at `package:wire/src/viewer.dart` and is not re-exported from `wire.dart`. An external viewer project, [wire_viewer](https://github.com/WiresWare/wire_viewer), is also **in development** and not ready for general use. See `example/todo-commands` for the command-based TodoMVC and `example/counter` for a storage middleware.
@@ -443,7 +446,7 @@ T                           put<T>(T instance, {WireDataLockToken? lock})
 T                           find<T>()
 ```
 
-`Wire.send` executes all handlers registered for the signal; when a `scope` is supplied, only handlers with that scope run. It runs asynchronously and returns a `WireSendResults` object whose `list` contains one entry per handler that returned a non-null result. If a handler fails, the chain of subsequent listeners is not stopped; instead, a `WireSendError` is added to the results (check it with `hasError`). The signal is also propagated to every registered middleware through `onSend(String signal, [Object? payload])` — the send `scope` is currently not forwarded to middleware, so the optional `scope` argument there is always `null`.
+`Wire.send` executes all handlers registered for the signal; when a `scope` is supplied, only handlers with that scope run. It runs asynchronously and returns a `WireSendResults` object whose `list` contains one entry per handler that returned a non-null result. If a handler fails, the chain of subsequent listeners is not stopped; instead, a `WireSendError` is added to the results (check it with `hasError`). The signal is also propagated to every registered middleware through `onSend(String signal, [Object? payload, Object? scope])`; the optional `scope` argument receives the scope passed to `Wire.send`.
 
 ### `WireSendResults`
 
@@ -542,6 +545,23 @@ You can also take a look online [here](https://t.ly/wire-plantuml-web) (link to 
 - `Wire.data(key, value: null)` is a no-op: the source only updates the value when a non-null `value` is supplied. Use `Wire.data(key).remove()` to clear it.
 - `Wire.middleware(...)` throws `ERROR__MIDDLEWARE_EXISTS` when the same middleware instance is registered twice.
 - `WireData.remove(clean: true)` bypasses the lock guardian. In addition to resetting the value to null, `remove()` clears all listeners, the `onRemove`/`onReset`/`onError` callbacks, and the refresh queue — after removal the data instance no longer emits updates.
+
+## Error codes
+
+Both implementations share the same codes:
+
+| Code | Meaning |
+|---|---|
+| `WR:1001` | Wire already registered |
+| `WR:2001` | Middleware already registered |
+| `WR:3000` | Listener is null |
+| `WR:3001` | WireData value change blocked by a lock token |
+| `WR:3003` | WireData is a getter and cannot be modified |
+| `WR:3004` | Value cannot be supplied together with a getter |
+| `WR:3005` | Cannot subscribe to or unsubscribe from a getter |
+| `WR:3006` | A signal listener threw an error |
+| `WR:4001` | Cannot put an already existing instance without unlocking |
+| `WR:4002` | Instance not found |
 
 ## Examples
 
