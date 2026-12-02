@@ -152,7 +152,7 @@ itself still needs a decision.
 | G21 | README accuracy | stale signatures | current | rewrite TS README, cross-link both | implemented — pending merge | 6 |
 | G22 | In-development notes | absent | present for viewer | document in both | implemented — pending merge | 6 |
 | G23 | Error-code table | absent | partial | shared table in both READMEs | implemented — pending merge | 6 |
-| G24 | UML / terminology | no diagram | canonical `.puml` | add TS diagram or declare Dart diagram canonical | open | 7 |
+| G24 | UML / terminology | no diagram | canonical `.puml` | add TS diagram; extend Dart diagram with utilities; regenerate both | implemented — pending merge | 7 |
 | G25 | Test parity map | n/a | n/a | add mapping table (theme 8) | open | 8 |
 
 ## 5. Decision log

@@ -533,6 +533,8 @@ abstract class WireMiddleware {
 
 ![UML](uml/configuration.png)
 
+The TypeScript implementation has a matching diagram in [wire_ts/uml](https://github.com/WiresWare/wire_ts/tree/master/uml). Both libraries follow the shared behavior contract in [PARITY.md](PARITY.md).
+
 The UML source is `uml/configuration.puml` (PlantUML). To regenerate `uml/configuration.png`, run `GRAPHVIZ_DOT=$(which dot) java -jar uml/plantuml.jar -tpng uml/configuration.puml` (Graphviz is required).
 
 You can also take a look online [here](https://t.ly/wire-plantuml-web) (link to PlantUML Web Server)
