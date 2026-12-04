@@ -1,11 +1,10 @@
-import 'dart:convert';
 import 'package:web/web.dart';
 
 import 'package:wire/abstract/abstract_wire_database_service.dart';
 
 class WebDatabaseService extends WireDatabaseServiceAbstract {
   @override
-  bool exist(String key) {
+  Future<bool> exist(String key) async {
     final result = window.localStorage.getItem(key) != null;
     print('> WebDatabaseService -> exist: $key = $result');
     return result;
@@ -19,13 +18,13 @@ class WebDatabaseService extends WireDatabaseServiceAbstract {
   }
 
   @override
-  void save(String key, dynamic data) {
+  Future<void> save(String key, dynamic data) async {
     print('> WebDatabaseService -> save: $key = $data');
     window.localStorage.setItem(key, data as String);
   }
 
   @override
-  void delete(String key) {
+  Future<void> delete(String key) async {
     print('> StaticDatabaseService -> delete: $key');
     window.localStorage.removeItem(key);
   }
