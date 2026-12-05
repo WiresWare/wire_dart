@@ -16,7 +16,7 @@ class TodoInputView extends DomElement {
         'keyup',
         (KeyboardEvent e) {
           print('> TodoInputView -> keyup: ${e}');
-          if (e.key == 'Enter') {
+          if (e.keyCode == KeyCode.ENTER) {
             _onInputEnter();
           }
         }.toJS,

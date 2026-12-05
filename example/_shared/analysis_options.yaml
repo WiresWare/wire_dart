@@ -5,6 +5,7 @@ include: package:lints/recommended.yaml
 linter:
   rules:
     constant_identifier_names: false
+    curly_braces_in_flow_control_structures: false
     non_constant_identifier_names: false
     unnecessary_brace_in_string_interps: false
     unnecessary_underscores: false
