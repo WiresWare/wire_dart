@@ -1,1 +1,11 @@
-include: ../../analysis_options.yaml
+include: package:lints/recommended.yaml
+
+# The shared example code keeps its original naming and interpolation style.
+# These are the same rules disabled in the parent project's analysis_options.yaml.
+linter:
+  rules:
+    constant_identifier_names: false
+    curly_braces_in_flow_control_structures: false
+    non_constant_identifier_names: false
+    unnecessary_brace_in_string_interps: false
+    unnecessary_underscores: false

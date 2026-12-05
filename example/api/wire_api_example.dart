@@ -83,9 +83,9 @@ void main() {
 
   /// DATA TESTS ===============================================
   const key1 = 'SUPER_PARAM';
-  Wire.data(key1).subscribe((data) async => {print('\t Listener 1 -> ${data}')});
+  Wire.data(key1).subscribe((data) async => print('\t Listener 1 -> ${data}'));
 
-  Wire.data(key1).subscribe((data) async => {print('\t Listener 2 -> ${data}')});
+  Wire.data(key1).subscribe((data) async => print('\t Listener 2 -> ${data}'));
 
   print('> Wire.data Listeners: where initial data = ${Wire.data(key1).value}');
   Wire.data(key1, value: 'Set VALUE to key1: $key1');
@@ -111,5 +111,10 @@ class TestWireMiddleware extends WireMiddleware {
   @override
   Future<void> onSend(String? signal, [payload, scope]) async {
     print('> TestWireMiddleware -> onRemove: signal = ${signal} | $payload');
+  }
+
+  @override
+  Future<void> onDataError(error, String key, value) async {
+    print('> TestWireMiddleware -> onDataError: key = ${key} | $error | $value');
   }
 }

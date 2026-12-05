@@ -1,9 +1,5 @@
 import 'dart:convert';
 
-import 'package:wire/abstract/abstract_wire_database_service.dart';
-import 'package:wire/mixin/mixin_with_database.dart';
-import 'package:wire/mixin/mixin_with_when_ready.dart';
-import 'package:wire/mixin/mixin_with_wire_data.dart';
 import 'package:wire/wire.dart';
 import 'package:wire_example_shared/todo/const/data_keys.dart';
 import 'package:wire_example_shared/todo/data/vo/todo_vo.dart';
@@ -16,14 +12,14 @@ class StorageMiddleware extends WireMiddleware with WireMixinWithDatabase, WireM
       await databaseService.init();
       // final wireDataTodoList = Wire.data(DataKeys.LIST_OF_IDS);
       // final todoList = wireDataTodoList.value as List<String>;
-      final hasStoredList = exist(DataKeys.LIST_OF_IDS);
+      final hasStoredList = await exist(DataKeys.LIST_OF_IDS);
       print('> StorageMiddleware -> setup - hasStoredList: ${hasStoredList}');
       if (hasStoredList) {
         final todoIdsListRaw = await retrieve(DataKeys.LIST_OF_IDS) as String;
         final todoIdsList = <String>[];
         await Future.forEach(jsonDecode(todoIdsListRaw) as List<dynamic>, (v) async {
           final todoId = v.toString();
-          if (exist(todoId)) {
+          if (await exist(todoId)) {
             final todoRaw = jsonDecode(await retrieve(todoId) as String) as Map<String, dynamic>;
             print('> \t todoRaw(${todoId}): ${todoRaw}');
             update<TodoVO>(todoId, data: TodoVO.fromJson(todoRaw));
@@ -33,14 +29,14 @@ class StorageMiddleware extends WireMiddleware with WireMixinWithDatabase, WireM
         print('> StorageMiddleware -> LIST_OF_IDS: ${todoIdsList}');
         update<List<String>>(DataKeys.LIST_OF_IDS, data: todoIdsList);
 
-        if (exist(DataKeys.COUNT)) {
+        if (await exist(DataKeys.COUNT)) {
           final countRaw = int.parse(await retrieve(DataKeys.COUNT) as String);
           print('> StorageMiddleware -> COUNT: ${countRaw}');
           update<int>(DataKeys.COUNT, data: countRaw);
         } else
           update<int>(DataKeys.COUNT, data: todoIdsList.length);
 
-        if (exist(DataKeys.COMPLETE_ALL)) {
+        if (await exist(DataKeys.COMPLETE_ALL)) {
           final completeAllRaw = await retrieve(DataKeys.COMPLETE_ALL) as String;
           print('> StorageMiddleware -> COMPLETE_ALL: ${completeAllRaw}');
           update<bool>(DataKeys.COMPLETE_ALL, data: completeAllRaw == 'true');

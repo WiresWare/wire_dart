@@ -7,7 +7,7 @@ class SharedDatabaseService extends WireDatabaseServiceAbstract {
   late final SharedPreferences _sp;
 
   @override
-  bool exist(String key) {
+  Future<bool> exist(String key) async {
     final result = !!_sp.containsKey(key);
     // log('> SharedDatabaseService -> exist: $key = $result');
     return result;
@@ -21,13 +21,13 @@ class SharedDatabaseService extends WireDatabaseServiceAbstract {
   }
 
   @override
-  void save(String key, dynamic data) {
+  Future<void> save(String key, dynamic data) async {
     // log('> SharedDatabaseService -> save: $key = $data');
     _sp.setString(key, jsonEncode(data));
   }
 
   @override
-  void delete(String key) {
+  Future<void> delete(String key) async {
     // log('> SharedDatabaseService -> delete: $key');
     _sp.remove(key);
   }

@@ -6,7 +6,7 @@ class StaticDatabaseService extends WireDatabaseServiceAbstract {
   static final Map<String, String> _db = <String, String>{};
 
   @override
-  bool exist(String key) {
+  Future<bool> exist(String key) async {
     final result = !!_db.containsKey(key);
     print('> StaticDatabaseService -> exist: $key = $result');
     return result;
@@ -20,13 +20,13 @@ class StaticDatabaseService extends WireDatabaseServiceAbstract {
   }
 
   @override
-  void save(String key, dynamic data) {
+  Future<void> save(String key, dynamic data) async {
     print('> StaticDatabaseService -> save: $key');
     _db[key] = jsonEncode(data);
   }
 
   @override
-  void delete(String key) {
+  Future<void> delete(String key) async {
     print('> StaticDatabaseService -> delete: $key');
     _db.remove(key);
   }

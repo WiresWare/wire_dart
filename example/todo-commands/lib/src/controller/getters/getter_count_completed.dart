@@ -10,6 +10,6 @@ class CountCompletedGetter {
     final notCompletedCount = notCompletedCountWireData.value ?? 0;
     final result = (listOfAllTodosWireData.value as List<String>? ?? []).length - notCompletedCount;
     print('> CountCompletedGetter - getter: result = ${result}');
-    return result as int;
+    return result;
   }
 }
