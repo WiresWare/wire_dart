@@ -1,2 +1,5 @@
 # Vendored third-party CSS used by the counter example, not library source.
 example/counter/web/assets/styles/@spectrum-css/** linguist-vendored
+
+# Example stylesheets are not library source; keep them out of language stats.
+*.css linguist-detectable=false
